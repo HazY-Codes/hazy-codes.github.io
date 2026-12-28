@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HazY-Codes emblem">
+  <style>
+    .bg { fill: #2B5AC2; }
+    .ring { fill: none; stroke: #D7E4FF; stroke-opacity: 0.45; stroke-width: 2; }
+    .trace { fill: none; stroke: #FFFFFF; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    .node { fill: #D7E4FF; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1B1D24; }
+      .ring { stroke: #93B7FF; stroke-opacity: 0.9; stroke-width: 2.5; }
+      .trace { stroke: #93B7FF; }
+      .node { fill: #D8E4FF; }
+    }
+  </style>
+  <rect class="bg" x="4" y="4" width="56" height="56" rx="16" />
+  <rect class="ring" x="6" y="6" width="52" height="52" rx="14" />
+  <path class="trace" d="M20 19 V45 M44 19 V45 M20 32 H44" />
+  <circle class="node" cx="20" cy="19" r="3" />
+  <circle class="node" cx="44" cy="45" r="3" />
+  <circle class="node" cx="32" cy="32" r="2.75" />
+</svg>

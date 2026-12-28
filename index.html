@@ -1,276 +1,938 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system" data-dynamic-color="true">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1B1D24">
+  <meta name="description" content="HazY-Codes ecosystem hub featuring five public Android root, kernel mount, modern Xposed hooking, audio DSP, and reboot utility repositories alongside current engineering pillars and a responsive 1440px desktop workstation view.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HazY-Codes // HazY.Ecosystem">
+  <meta property="og:description" content="Open-source Android systems engineering: Knox-safe root orchestration, KernelSU mount engines, libxposed API 102 hooking, native C++23 audio DSP, and userspace reboot tooling.">
+  <meta property="og:url" content="https://hazy-codes.github.io/">
+  <meta property="og:site_name" content="HazY-Codes">
   <title>HazY-Codes // HazY.Ecosystem</title>
-  <style>
-    :root {
-      --bg-color: #0a0d14;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --card-hover-border: rgba(0, 240, 255, 0.4);
-      --primary-text: #f1f5f9;
-      --secondary-text: #94a3b8;
-      --accent-cyan: #00f0ff;
-      --accent-glow: rgba(0, 240, 255, 0.2);
-    }
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261227-r5">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeModes = ["system", "light", "dark"];
+      var mode = "system";
+      var dynamicColor = true;
+      try {
+        var savedMode = window.localStorage.getItem("hazy_theme_mode");
+        if (themeModes.indexOf(savedMode) !== -1) {
+          mode = savedMode;
+        }
+        var savedDyn = window.localStorage.getItem("hazy_dynamic_color");
+        if (savedDyn !== null) {
+          dynamicColor = savedDyn === "true";
+        }
+      } catch (err) {}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+      var prefersDark = false;
+      try {
+        if (typeof window.matchMedia === "function") {
+          prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+      } catch (err) {}
 
-    body {
-      background-color: var(--bg-color);
-      color: var(--primary-text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+      var effectiveTheme = mode === "system" ? (prefersDark ? "dark" : "light") : mode;
+      root.setAttribute("data-theme", mode);
+      root.setAttribute("data-effective-theme", effectiveTheme);
+      root.setAttribute("data-dynamic-color", dynamicColor ? "true" : "false");
 
-     left: 50%;
-      transform: translateX(-50%);
-      width: 600px;
-      height: 400px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(10, 13, 20, 0) 70%);
-      filter: blur(80px);
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4rem;
-      border-bottom: 1px solid var(--card-border);
-      padding-bottom: 1.5rem;
-    }
-
-    .brand {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: var(--primary-text);
-    }
-
-    .brand span {
-      color: var(--accent-cyan);
-    }
-
-    .brand .divider {
-      color: var(--secondary-text);
-      opacity: 0.4;
-      margin: 0 0.3rem;
-    }
-
-    .nav-links a {
-      color: var(--secondary-text);
-      text-decoration: none;
-      margin-left: 1.2rem;
-      font-size: 0.9rem;
-      transition: color 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--accent-cyan);
-    }
-
-    .hero {
-      margin-bottom: 4rem;
-    }
-
-    .hero-badges {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .hero h1 {
-      font-size: 2.6rem;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-bottom: 1rem;
-    }
-
-    .hero p {
-      color: var(--secondary-text);
-      font-size: 1.15rem;
-      max-width: 650px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 4rem;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(12px);
-      border-radius: 12px;
-      padding: 1.5rem;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .card:hover {
-      border-color: var(--card-hover-border);
-      transform: translateY(-3px);
-    }
-
-    .card-prefix {
-      font-size: 0.8rem;
-      color: var(--accent-cyan);
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-    }
-
-    .card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .card p {
-      color: var(--secondary-text);
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .card-tags {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-size: 0.75rem;
-      padding: 0.2rem 0.5rem;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 4px;
-      color: var(--secondary-text);
-    }
-
-    footer {
-      border-top: 1px solid var(--card-border);
-      padding-top: 2rem;
-      display: flex;
-      justify-content: space-between;
-      color: var(--secondary-text);
-      font-size: 0.85rem;
-    }
-
-    .card-link {
-      display: inline-block;
-      margin-top: 1rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      text-decoration: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .card-link:hover {
-      opacity: 0.8;
-      text-decoration: underline;
-    }
- </style>
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute("content", effectiveTheme === "dark" ? "#1B1D24" : "#F6F8FC");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20261227-r5">
+  <script src="./app.js?v=20261227-r5" defer></script>
 </head>
 <body>
-  <div class="glow-bg"></div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <div class="container">
-    <header>
-      <div class="brand">HazY<span>-Codes</span> <span class="divider">//</span> HazY<span>.Ecosystem</span></div>
-      <nav class="nav-links">
-        <a href="#modules">Modules</a>
-        <a href="https://github.com/hazy-codes" target="_blank">GitHub</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="HazY-Codes ecosystem home">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="currentColor" opacity="0.1" />
+          <path d="M20 18 V46 M44 18 V46 M20 32 H44" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="20" cy="18" r="3.2" fill="var(--u-primary)" />
+          <circle cx="44" cy="46" r="3.2" fill="var(--u-primary)" />
+        </svg>
+        <span>HazY<span class="brand-accent">-Codes</span></span>
+        <span class="brand-sub">// HazY.Ecosystem</span>
+      </a>
+
+      <nav id="primary-nav" class="header-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="#modules">Modules</a>
+        <a class="nav-link" href="#goals">Goals</a>
+        <a class="nav-link" href="https://github.com/HazY-Codes" target="_blank" rel="noopener noreferrer" title="HazY-Codes Releases &amp; Ecosystem Org">
+          <span>HazY-Codes</span>
+          <svg class="nav-external-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
+        <a class="nav-link" href="https://github.com/Hazystrider" target="_blank" rel="noopener noreferrer" title="Hazystrider Personal R&amp;D Lab">
+          <span>Hazystrider</span>
+          <svg class="nav-external-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
       </nav>
-    </header>
 
-    <section class="hero">
-      <div class="hero-badges">
-        <span class="hero-badge">HazY-Codes</span>
-        <span class="hero-badge">HazY-Mods</span>
+      <div class="topbar-actions">
+        <button
+          id="appearance-trigger"
+          class="icon-btn"
+          type="button"
+          popovertarget="appearance-popover"
+          aria-controls="appearance-popover"
+          aria-expanded="false"
+          aria-label="Open appearance settings"
+          title="Appearance"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+            <circle cx="9" cy="7" r="2.5" fill="var(--u-surface)" />
+            <circle cx="15" cy="17" r="2.5" fill="var(--u-surface)" />
+          </svg>
+        </button>
+
+        <button
+          class="icon-btn"
+          type="button"
+          data-theme-cycle
+          data-current-mode="system"
+          aria-label="Theme: Follow System. Tap to switch to Light."
+          title="Theme: Follow System"
+        >
+          <svg data-mode-icon="system" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+          </svg>
+          <svg data-mode-icon="light" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg data-mode-icon="dark" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+
+        <button
+          id="nav-menu-toggle"
+          class="icon-btn nav-menu-toggle"
+          type="button"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+          aria-label="Toggle navigation menu"
+          title="Menu"
+        >
+          <svg class="menu-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+          <svg class="menu-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
       </div>
-      <h1>Android UI, System Mods & Custom Engineering.</h1>
-      <p>Building custom Android SystemUI tweaks, layout modifications, automated testing suites, and open-source applications across the HazY ecosystem.</p>
-    </section>
-
-    <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem;" id="modules">Active Sub-Modules</h2>
-    <div class="grid" id="modules">
-
-  <!-- HazY-Mods -->
-  <div class="card">
-    <div class="card-prefix">HazY-Mods</div>
-    <h3>SystemUI & Layout Mods</h3>
-    <p>Custom Android UI tweaks, status bar modifications, quick settings redesigns, and system hooks.</p>
-    <div class="card-tags">
-      <span class="tag">Android UI</span>
-      <span class="tag">SystemUI</span>
-      <span class="tag">Tweaks</span>
     </div>
-    <a href="https://github.com/HazY-Codes/hazy-mods" class="card-link" target="_blank">View Repo →</a>
+  </header>
+
+  <div id="appearance-popover" popover="auto" class="appearance-popover" role="region" aria-label="Appearance settings">
+    <div class="popover-header">
+      <div class="popover-title">Appearance</div>
+      <button
+        class="icon-btn"
+        type="button"
+        popovertarget="appearance-popover"
+        popovertargetaction="hide"
+        data-popover-close
+        aria-label="Close appearance settings"
+        title="Close"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="popover-group-label" id="theme-mode-label">Theme Mode</div>
+    <div class="u-segmented" role="group" aria-labelledby="theme-mode-label">
+      <button class="segmented-btn" type="button" data-theme-option="system" aria-pressed="true">
+        <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>System</span>
+      </button>
+      <button class="segmented-btn" type="button" data-theme-option="light" aria-pressed="false">
+        <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Light</span>
+      </button>
+      <button class="segmented-btn" type="button" data-theme-option="dark" aria-pressed="false">
+        <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Dark</span>
+      </button>
+    </div>
+
+    <hr class="popover-divider">
+
+    <div class="popover-switch-row">
+      <div class="popover-switch-copy">
+        <div class="popover-switch-title">Dynamic Color</div>
+        <p class="popover-switch-desc">Use host Monet variables when injected; fall back to Cool Slate + Periwinkle.</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        class="u-switch"
+        data-dynamic-color-toggle
+        aria-checked="true"
+        aria-label="Enable dynamic color variables"
+      ></button>
+    </div>
   </div>
 
-  <!-- HazY-Pixel -->
-  <div class="card">
-    <div class="card-prefix">HazY-Pixel</div>
-    <h3>UI Design & Themes</h3>
-    <p>Material Design customization, dynamic theme extraction, icon design, and visual component engineering.</p>
-    <div class="card-tags">
-      <span class="tag">Material You</span>
-      <span class="tag">Themes</span>
-      <span class="tag">UI/UX</span>
-    </div>
-    <a href="https://github.com/HazY-Codes/hazy-pixel" class="card-link" target="_blank">View Repo →</a>
-  </div>
+  <div id="clipboard-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- HazY-Logs -->
-  <div class="card">
-    <div class="card-prefix">HazY-Logs</div>
-    <h3>Testing & Profiling</h3>
-    <p>Automated UI test runners, Logcat output analysis, performance profiling, and devlog patch notes.</p>
-    <div class="card-tags">
-      <span class="tag">Testing</span>
-      <span class="tag">Logcat</span>
-      <span class="tag">Devlogs</span>
-    </div>
-    <a href="https://github.com/HazY-Codes/hazy-logs" class="card-link" target="_blank">View Repo →</a>
-  </div>
+  <main id="main-content" class="shell">
+    <div class="workspace-grid">
+      <aside class="desktop-rail" aria-label="Desktop workstation navigation">
+        <div class="rail-section">
+          <div class="rail-eyebrow">Workspace</div>
+          <nav class="rail-scrollspy" aria-label="Workspace sections">
+            <a class="rail-link target-current" href="#overview" aria-current="true">Overview &amp; Metrics</a>
+            <a class="rail-link" href="#modules">Active Modules</a>
+            <a class="rail-link" href="#goals">Engineering Pillars</a>
+            <a class="rail-link" href="#telemetry">Telemetry &amp; Profiles</a>
+          </nav>
+        </div>
 
-  <!-- HazY-Builds -->
-  <div class="card">
-    <div class="card-prefix">HazY-Builds</div>
-    <h3>Products & Releases</h3>
-    <p>CI/CD automated builds, compiled APK releases, packaged side-projects, and live demos.</p>
-    <div class="card-tags">
-      <span class="tag">APKs</span>
-      <span class="tag">Releases</span>
-      <span class="tag">CI/CD</span>
-    </div>
-    <a href="https://github.com/HazY-Codes/hazy-builds" class="card-link" target="_blank">View Releases →</a>
-  </div>
+        <hr class="rail-divider">
 
-</div>
+        <div class="rail-section">
+          <div class="rail-eyebrow">5 Public Repos</div>
+          <ul class="rail-module-list">
+            <li>
+              <a class="rail-module-link" href="#card-umamiroot">
+                <span>UmamiRoot</span>
+                <span class="rail-ver" data-rail-version="UmamiRoot">v6.3.7</span>
+              </a>
+            </li>
+            <li>
+              <a class="rail-module-link" href="#card-unimount">
+                <span>UniMount</span>
+                <span class="rail-ver" data-rail-version="Unimount">v2.7.0</span>
+              </a>
+            </li>
+            <li>
+              <a class="rail-module-link" href="#card-vector-srx">
+                <span>Vector-SRX</span>
+                <span class="rail-ver" data-rail-version="Vector-SRX">v2.2.1</span>
+              </a>
+            </li>
+            <li>
+              <a class="rail-module-link" href="#card-hazyfx">
+                <span>HazyFX</span>
+                <span class="rail-ver" data-rail-version="HazyFX">v1.3.0-r19</span>
+              </a>
+            </li>
+            <li>
+              <a class="rail-module-link" href="#card-rebootnya">
+                <span>RebootNya</span>
+                <span class="rail-ver" data-rail-version="RebootNya">9-17</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <hr class="rail-divider">
+
+        <div class="rail-status-card">
+          <div class="rail-status-lines">
+            <div>Theme: <strong data-theme-status>System</strong></div>
+            <div>Sync: <strong data-sync-status>Static Verified Snapshot</strong></div>
+          </div>
+          <div class="rail-shortcuts">
+            <span class="shortcut-item"><kbd class="kbd-chip">/</kbd> Search</span>
+            <span class="shortcut-item"><kbd class="kbd-chip">Esc</kbd> Clear</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="workspace-main">
+        <section id="overview" class="overview-bento" tabindex="-1" aria-label="Overview and ecosystem metrics">
+          <div class="hero-banner">
+            <div class="hero-top">
+              <span class="hero-icon-wrap" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2 4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </span>
+              <span class="hero-badge">HazY-Codes</span>
+              <span class="hero-badge">5 Public Repositories</span>
+              <span class="hero-badge">Knox-Safe Systems</span>
+            </div>
+
+            <h1 id="hero-heading">Android Systems, Kernel Mounts, Hooking &amp; Audio DSP.</h1>
+            <p class="hero-summary">
+              Open-source engineering across temporary GKI 2.0 root orchestration, multi-backend KernelSU mount engines, modern libxposed API 102 hooking, native C++23 mastering DSP, and Material 3 soft-reboot utilities.
+            </p>
+
+            <div class="hero-actions">
+              <a class="hero-btn-primary" href="#modules">Explore Modules</a>
+              <a class="hero-btn-secondary" href="#goals">Engineering Goals</a>
+            </div>
+
+            <div class="hero-telemetry">
+              <span>Catalog: 5 Public Modules</span>
+              <span>Theme: <span data-theme-status>System</span></span>
+              <span>Telemetry: <span data-sync-status>Static Verified Snapshot</span></span>
+            </div>
+          </div>
+
+          <div class="kpi-grid" aria-label="Ecosystem metrics">
+            <div class="kpi-tile">
+              <div class="kpi-label">Public Modules</div>
+              <div class="kpi-value">5</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Target Span</div>
+              <div class="kpi-value">Android 8.1 - 17</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Core Stack</div>
+              <div class="kpi-value">Kotlin / C++23 / Shell</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-label">Open Source</div>
+              <div class="kpi-value">GPL-3.0 &amp; Apache-2.0</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="modules" class="section-block" tabindex="-1" aria-labelledby="modules-heading">
+          <div class="section-header-group">
+            <div class="section-eyebrow">Public Repositories</div>
+            <h2 id="modules-heading" class="section-title">Active Modules</h2>
+          </div>
+
+          <div class="filter-controls">
+            <div class="filter-toolbar">
+              <div class="filter-bar" role="group" aria-label="Filter modules by category">
+                <button class="filter-pill" type="button" data-filter-category="all" aria-pressed="true">
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>All</span>
+                </button>
+                <button class="filter-pill" type="button" data-filter-category="root-mount" aria-pressed="false">
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Root &amp; Mount</span>
+                </button>
+                <button class="filter-pill" type="button" data-filter-category="hooking-privilege" aria-pressed="false">
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Hooking &amp; Privilege</span>
+                </button>
+                <button class="filter-pill" type="button" data-filter-category="audio-dsp" aria-pressed="false">
+                  <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>Audio DSP</span>
+                </button>
+              </div>
+
+              <div class="search-box">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                </svg>
+                <input
+                  id="module-search"
+                  class="search-input"
+                  type="search"
+                  placeholder="Search modules, stack, tags..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Filter public modules by keyword"
+                >
+                <kbd class="kbd-chip search-kbd" aria-hidden="true">/</kbd>
+                <button
+                  id="module-search-clear"
+                  class="search-clear-btn"
+                  type="button"
+                  hidden
+                  aria-label="Clear module search"
+                  title="Clear search"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p class="filter-status" aria-live="polite" data-filter-count>Showing 5 of 5 public modules</p>
+          </div>
+
+          <div class="module-grid-region">
+            <div class="module-grid" id="module-grid">
+              <article
+                id="card-umamiroot"
+                class="module-card"
+                data-repo="UmamiRoot"
+                data-categories="root-mount"
+                data-fallback-version="v6.3.7"
+                data-fallback-stars="0"
+                data-fallback-updated="2026-12-21"
+                aria-labelledby="umamiroot-title"
+              >
+                <div class="card-top-row">
+                  <span class="card-category-badge">Root &amp; Mount</span>
+                  <span class="card-version-pill" data-gh-version>v6.3.7</span>
+                </div>
+                <div class="card-title-group">
+                  <h3 id="umamiroot-title" class="card-title">UmamiRoot</h3>
+                  <span class="card-slug">HazY-Codes/UmamiRoot</span>
+                </div>
+                <div class="card-telemetry">
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span><span data-gh-stars>0</span> <span data-gh-stars-label>stars</span></span>
+                  </span>
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 15" />
+                    </svg>
+                    <span>Updated <time data-gh-updated datetime="2026-12-21">2026-12-21</time></span>
+                  </span>
+                </div>
+                <p class="card-desc">
+                  Knox-safe temporary root orchestrator for Samsung Galaxy GKI 2.0 (5.10-6.18, S22-S26) supporting KernelSU, KernelSU-Next, SukiSU-Nova (+ BuiltZygisk), YukiSU (+ YukiZygisk), and BakaSU via DirtyFrag (CVE-2026-43284) + legacy LKM late-load profiles and Shizuku.
+                </p>
+                <div class="card-tags">
+                  <span class="tag-chip">Kotlin</span>
+                  <span class="tag-chip">GKI 2.0</span>
+                  <span class="tag-chip">Knox 0x0</span>
+                  <span class="tag-chip">KernelSU</span>
+                  <span class="tag-chip">Shizuku</span>
+                  <span class="tag-chip">GPL-3.0</span>
+                </div>
+                <div class="clone-bar">
+                  <code class="clone-cmd" title="git clone https://github.com/HazY-Codes/UmamiRoot.git">git clone https://github.com/HazY-Codes/UmamiRoot.git</code>
+                  <button
+                    type="button"
+                    class="btn-copy-clone"
+                    data-copy-clone="git clone https://github.com/HazY-Codes/UmamiRoot.git"
+                    data-repo-label="UmamiRoot"
+                    data-copied="false"
+                    aria-label="Copy git clone command for UmamiRoot"
+                  >
+                    <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="copied-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <a class="btn-primary" href="https://github.com/HazY-Codes/UmamiRoot" target="_blank" rel="noopener noreferrer">
+                    <span>View Repo</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </a>
+                  <a class="btn-outlined" href="https://github.com/HazY-Codes/UmamiRoot/releases" target="_blank" rel="noopener noreferrer">
+                    <span>Releases</span>
+                  </a>
+                </div>
+              </article>
+
+              <article
+                id="card-unimount"
+                class="module-card"
+                data-repo="Unimount"
+                data-categories="root-mount"
+                data-fallback-version="v2.7.0"
+                data-fallback-stars="1"
+                data-fallback-updated="2026-12-20"
+                aria-labelledby="unimount-title"
+              >
+                <div class="card-top-row">
+                  <span class="card-category-badge">Root &amp; Mount</span>
+                  <span class="card-version-pill" data-gh-version>v2.7.0</span>
+                </div>
+                <div class="card-title-group">
+                  <h3 id="unimount-title" class="card-title">UniMount</h3>
+                  <span class="card-slug">HazY-Codes/Unimount</span>
+                </div>
+                <div class="card-telemetry">
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span><span data-gh-stars>1</span> <span data-gh-stars-label>star</span></span>
+                  </span>
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 15" />
+                    </svg>
+                    <span>Updated <time data-gh-updated datetime="2026-12-20">2026-12-20</time></span>
+                  </span>
+                </div>
+                <p class="card-desc">
+                  Knox 0x0-safe KernelSU metamodule for UmamiRoot/UniRoot and systemless/late-load root environments with a 4-backend mount engine (overlayfs, mirror_bind, tmpfs_bind, file_bind_only), PID 1/Zygote namespace sync, and guarded userspace soft-reboot.
+                </p>
+                <div class="card-tags">
+                  <span class="tag-chip">Shell</span>
+                  <span class="tag-chip">KSU WebUI</span>
+                  <span class="tag-chip">OverlayFS</span>
+                  <span class="tag-chip">Mount Engine</span>
+                  <span class="tag-chip">GPL-3.0</span>
+                </div>
+                <div class="clone-bar">
+                  <code class="clone-cmd" title="git clone https://github.com/HazY-Codes/Unimount.git">git clone https://github.com/HazY-Codes/Unimount.git</code>
+                  <button
+                    type="button"
+                    class="btn-copy-clone"
+                    data-copy-clone="git clone https://github.com/HazY-Codes/Unimount.git"
+                    data-repo-label="UniMount"
+                    data-copied="false"
+                    aria-label="Copy git clone command for UniMount"
+                  >
+                    <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="copied-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <a class="btn-primary" href="https://github.com/HazY-Codes/Unimount" target="_blank" rel="noopener noreferrer">
+                    <span>View Repo</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </a>
+                  <a class="btn-outlined" href="https://github.com/HazY-Codes/Unimount/releases" target="_blank" rel="noopener noreferrer">
+                    <span>Releases</span>
+                  </a>
+                </div>
+              </article>
+
+              <article
+                id="card-vector-srx"
+                class="module-card"
+                data-repo="Vector-SRX"
+                data-categories="hooking-privilege"
+                data-fallback-version="v2.2.1 &middot; canary-3159"
+                data-fallback-stars="2"
+                data-fallback-updated="2026-12-23"
+                aria-labelledby="vector-srx-title"
+              >
+                <div class="card-top-row">
+                  <span class="card-category-badge">Hooking &amp; Privilege</span>
+                  <span class="card-version-pill" data-gh-version>v2.2.1 &middot; canary-3159</span>
+                </div>
+                <div class="card-title-group">
+                  <h3 id="vector-srx-title" class="card-title">Vector-SRX</h3>
+                  <span class="card-slug">HazY-Codes/Vector-SRX</span>
+                </div>
+                <div class="card-telemetry">
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span><span data-gh-stars>2</span> <span data-gh-stars-label>stars</span></span>
+                  </span>
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 15" />
+                    </svg>
+                    <span>Updated <time data-gh-updated datetime="2026-12-23">2026-12-23</time></span>
+                  </span>
+                </div>
+                <p class="card-desc">
+                  Soft-Reboot Extended Modern Xposed / libxposed API 102 framework for Android 8.1-17, forward-porting soft-restart reinjection, dex2oat recovery, One UI 8.5/9 shared-UID fixes, ARM64 veneer unwrapping, and KernelSU/APatch WebUI.
+                </p>
+                <div class="card-tags">
+                  <span class="tag-chip">Kotlin &amp; C++</span>
+                  <span class="tag-chip">libxposed API 102</span>
+                  <span class="tag-chip">Android 8.1-17</span>
+                  <span class="tag-chip">WebUI</span>
+                  <span class="tag-chip">GPL-3.0</span>
+                </div>
+                <div class="clone-bar">
+                  <code class="clone-cmd" title="git clone https://github.com/HazY-Codes/Vector-SRX.git">git clone https://github.com/HazY-Codes/Vector-SRX.git</code>
+                  <button
+                    type="button"
+                    class="btn-copy-clone"
+                    data-copy-clone="git clone https://github.com/HazY-Codes/Vector-SRX.git"
+                    data-repo-label="Vector-SRX"
+                    data-copied="false"
+                    aria-label="Copy git clone command for Vector-SRX"
+                  >
+                    <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="copied-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <a class="btn-primary" href="https://github.com/HazY-Codes/Vector-SRX" target="_blank" rel="noopener noreferrer">
+                    <span>View Repo</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </a>
+                  <a class="btn-outlined" href="https://github.com/HazY-Codes/Vector-SRX/releases" target="_blank" rel="noopener noreferrer">
+                    <span>Releases</span>
+                  </a>
+                </div>
+              </article>
+
+              <article
+                id="card-hazyfx"
+                class="module-card"
+                data-repo="HazyFX"
+                data-categories="audio-dsp"
+                data-fallback-version="v1.3.0-r19"
+                data-fallback-stars="0"
+                data-fallback-updated="2026-12-05"
+                aria-labelledby="hazyfx-title"
+              >
+                <div class="card-top-row">
+                  <span class="card-category-badge">Audio DSP</span>
+                  <span class="card-version-pill" data-gh-version>v1.3.0-r19</span>
+                </div>
+                <div class="card-title-group">
+                  <h3 id="hazyfx-title" class="card-title">HazyFX</h3>
+                  <span class="card-slug">HazY-Codes/HazyFX</span>
+                </div>
+                <div class="card-telemetry">
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span><span data-gh-stars>0</span> <span data-gh-stars-label>stars</span></span>
+                  </span>
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 15" />
+                    </svg>
+                    <span>Updated <time data-gh-updated datetime="2026-12-05">2026-12-05</time></span>
+                  </span>
+                </div>
+                <p class="card-desc">
+                  Studio-grade Android Mastering Console (dsp.hazy.fx) with progressive 3-tier DSP (AOSP DynamicsProcessing, Shizuku AudioPlaybackCapture, Root AudioFlinger SoundFX HAL C++23), 10-band Parametric EQ, 10-band Linkwitz-Riley MBC, Psychoacoustic Dynamic Bass, Clarity Exciter, BS2B Crossfeed, and Partitioned FIR Convolver.
+                </p>
+                <div class="card-tags">
+                  <span class="tag-chip">Kotlin &amp; C++23</span>
+                  <span class="tag-chip">SoundFX HAL</span>
+                  <span class="tag-chip">FIR Convolver</span>
+                  <span class="tag-chip">GPL-3.0-only</span>
+                </div>
+                <div class="clone-bar">
+                  <code class="clone-cmd" title="git clone https://github.com/HazY-Codes/HazyFX.git">git clone https://github.com/HazY-Codes/HazyFX.git</code>
+                  <button
+                    type="button"
+                    class="btn-copy-clone"
+                    data-copy-clone="git clone https://github.com/HazY-Codes/HazyFX.git"
+                    data-repo-label="HazyFX"
+                    data-copied="false"
+                    aria-label="Copy git clone command for HazyFX"
+                  >
+                    <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="copied-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <a class="btn-primary" href="https://github.com/HazY-Codes/HazyFX" target="_blank" rel="noopener noreferrer">
+                    <span>View Repo</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </a>
+                  <a class="btn-outlined" href="https://github.com/HazY-Codes/HazyFX/releases" target="_blank" rel="noopener noreferrer">
+                    <span>Releases</span>
+                  </a>
+                </div>
+              </article>
+
+              <article
+                id="card-rebootnya"
+                class="module-card"
+                data-repo="RebootNya"
+                data-categories="root-mount hooking-privilege"
+                data-fallback-version="Android 9-17"
+                data-fallback-stars="0"
+                data-fallback-updated="2026-12-15"
+                aria-labelledby="rebootnya-title"
+              >
+                <div class="card-top-row">
+                  <span class="card-category-badge">Root &amp; Mount &middot; Hooking</span>
+                  <span class="card-version-pill" data-gh-version>Android 9-17</span>
+                </div>
+                <div class="card-title-group">
+                  <h3 id="rebootnya-title" class="card-title">RebootNya</h3>
+                  <span class="card-slug">HazY-Codes/RebootNya</span>
+                </div>
+                <div class="card-telemetry">
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span><span data-gh-stars>0</span> <span data-gh-stars-label>stars</span></span>
+                  </span>
+                  <span class="telemetry-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <polyline points="12 7 12 12 15 15" />
+                    </svg>
+                    <span>Updated <time data-gh-updated datetime="2026-12-15">2026-12-15</time></span>
+                  </span>
+                </div>
+                <p class="card-desc">
+                  Lightweight Material 3 advanced reboot and userspace soft-reboot utility supporting both Root and Shizuku with intent-based automation (Android 9-17).
+                </p>
+                <div class="card-tags">
+                  <span class="tag-chip">Kotlin</span>
+                  <span class="tag-chip">Material 3</span>
+                  <span class="tag-chip">Root &amp; Shizuku</span>
+                  <span class="tag-chip">Soft-Reboot</span>
+                  <span class="tag-chip">Apache-2.0</span>
+                </div>
+                <div class="clone-bar">
+                  <code class="clone-cmd" title="git clone https://github.com/HazY-Codes/RebootNya.git">git clone https://github.com/HazY-Codes/RebootNya.git</code>
+                  <button
+                    type="button"
+                    class="btn-copy-clone"
+                    data-copy-clone="git clone https://github.com/HazY-Codes/RebootNya.git"
+                    data-repo-label="RebootNya"
+                    data-copied="false"
+                    aria-label="Copy git clone command for RebootNya"
+                  >
+                    <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg class="copied-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <a class="btn-primary" href="https://github.com/HazY-Codes/RebootNya" target="_blank" rel="noopener noreferrer">
+                    <span>View Repo</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </a>
+                  <a class="btn-outlined" href="https://github.com/HazY-Codes/RebootNya/releases" target="_blank" rel="noopener noreferrer">
+                    <span>Releases</span>
+                  </a>
+                </div>
+              </article>
+            </div>
+
+            <div id="empty-filter-state" class="empty-filter-state" hidden>
+              <p>No public modules match the current category and search query.</p>
+              <button id="reset-filters-btn" class="btn-outlined reset-filters-btn" type="button">Reset filters</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="goals" class="section-block" tabindex="-1" aria-labelledby="goals-heading">
+          <div class="section-header-group">
+            <div class="section-eyebrow">Current Goals &amp; Engineering Pillars</div>
+            <h2 id="goals-heading" class="section-title">Engineering Focus</h2>
+          </div>
+
+          <div class="goals-card">
+            <div class="pillar-item">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2 4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+              </div>
+              <div class="pillar-body">
+                <span class="pillar-index">PILLAR 01</span>
+                <h3 class="pillar-title">Knox-Safe Root &amp; Kernel Mount Infrastructure</h3>
+                <p class="pillar-desc">
+                  Hardening temporary and late-load root orchestration on Samsung Galaxy GKI 2.0 kernels alongside multi-backend mount engines, PID 1/Zygote namespace sync, and guarded userspace soft-reboot recovery.
+                </p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 12 12 17 22 12" />
+                  <polyline points="2 17 12 22 22 17" />
+                </svg>
+              </div>
+              <div class="pillar-body">
+                <span class="pillar-index">PILLAR 02</span>
+                <h3 class="pillar-title">Modern Hooking (libxposed API 102) &amp; Multi-UID Privilege</h3>
+                <p class="pillar-desc">
+                  Advancing soft-restart reinjection, dex2oat recovery, ARM64 veneer unwrapping, and shared-UID compatibility engineered for Android 17 and One UI 9 readiness.
+                </p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="10" x2="4" y2="14" />
+                  <line x1="8" y1="6" x2="8" y2="18" />
+                  <line x1="12" y1="3" x2="12" y2="21" />
+                  <line x1="16" y1="7" x2="16" y2="17" />
+                  <line x1="20" y1="10" x2="20" y2="14" />
+                </svg>
+              </div>
+              <div class="pillar-body">
+                <span class="pillar-index">PILLAR 03</span>
+                <h3 class="pillar-title">Studio-Grade Native C++23 Audio DSP</h3>
+                <p class="pillar-desc">
+                  Refining progressive 3-tier mastering chains across AOSP DynamicsProcessing, Shizuku playback capture, and native C++23 AudioFlinger SoundFX HAL effects including parametric EQ, MBC, crossfeed, and partitioned FIR convolution.
+                </p>
+              </div>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="7" y="7" width="10" height="10" rx="2" />
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+                </svg>
+              </div>
+              <div class="pillar-body">
+                <span class="pillar-index">PILLAR 04</span>
+                <h3 class="pillar-title">On-Device AI, LLM Integration &amp; Agentic Engineering Workflows</h3>
+                <p class="pillar-desc">
+                  Building deterministic verification tooling, structured multi-step engineering workflows, and practical on-device AI/LLM integrations that prioritize grounding, modularity, and reproducibility.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer id="telemetry" class="footer-card" tabindex="-1" aria-label="Site telemetry and GitHub profiles">
+          <div class="telemetry-rows">
+            <div class="telemetry-row">
+              <div class="telemetry-icon-badge" data-sync-chip data-sync-state="static" aria-hidden="true">
+                <svg data-sync-icon="live" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <svg data-sync-icon="cache" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                  <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+                </svg>
+                <svg data-sync-icon="static" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <div class="telemetry-content">
+                <div class="telemetry-key">GitHub Telemetry</div>
+                <div class="telemetry-val" data-sync-status>Static Verified Snapshot</div>
+                <p class="telemetry-note">
+                  Client-side REST queries target only the 5 public HazY-Codes repos with a 15-minute sessionStorage TTL and verified static fallbacks.
+                </p>
+              </div>
+            </div>
+
+            <div class="telemetry-row">
+              <div class="telemetry-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </div>
+              <div class="telemetry-content">
+                <div class="telemetry-key">Catalog &amp; UI Standard</div>
+                <div class="telemetry-val">5 Public Repos &middot; Zero External CDNs</div>
+                <p class="telemetry-note">
+                  Built with Stock Universal Dynamic Utility UI v3.0.0 (WCAG 2.2 AA Cool Slate + Periwinkle palette, 3-mode theming, native responsive desktop view, and reduced-motion support).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <p class="footer-meta">HazY-Codes // HazY.Ecosystem &middot; Individual repositories carry GPL-3.0, GPL-3.0-only, or Apache-2.0 licenses.</p>
+            <div class="footer-profiles">
+              <a class="profile-link" href="https://github.com/HazY-Codes" target="_blank" rel="noopener noreferrer" title="HazY-Codes Releases &amp; Ecosystem Org">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
+                </svg>
+                <span>HazY-Codes</span>
+              </a>
+              <a class="profile-link" href="https://github.com/Hazystrider" target="_blank" rel="noopener noreferrer" title="Hazystrider Personal R&amp;D Lab">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 3h6" />
+                  <path d="M10 3v6l-5.5 9.5A2 2 0 0 0 6.23 21h11.54a2 2 0 0 0 1.73-2.5L14 9V3" />
+                  <line x1="8" y1="15" x2="16" y2="15" />
+                </svg>
+                <span>Hazystrider</span>
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
